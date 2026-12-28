@@ -19,6 +19,9 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
+    /* Stop phones from enlarging text in landscape, which breaks the layout */
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
     body {
       font-family: 'Inter', sans-serif;
       background: var(--bg);
@@ -429,10 +432,10 @@
       backdrop-filter: blur(8px);
       z-index: 200;
       align-items: center;
-      justify-content: center;
-      flex-direction: column;
+      flex-direction: column;   /* card centres itself with auto margins, so it can scroll when too tall */
       text-align: center;
       padding: 24px;
+      overflow-y: auto;
     }
     .game-over-overlay.show { display: flex; }
 
@@ -443,6 +446,8 @@
       padding: 48px 56px;
       max-width: 420px;
       width: 100%;
+      margin: auto 0;
+      flex-shrink: 0;
       box-shadow: 0 32px 80px rgba(0,0,0,0.8);
       animation: pop-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
     }
@@ -557,17 +562,6 @@
       display: none;
     }
 
-    @media (max-width: 600px) {
-      .song-title { font-size: 1.8rem; }
-      .streams-display { font-size: 2rem; }
-      .card { padding: 30px 18px 26px; min-height: 270px; }
-      .btn { padding: 14px 16px; font-size: 0.8rem; }
-      .game-over-card { padding: 36px 28px; }
-      .go-score { font-size: 5rem; }
-      .header-right { gap: 8px; }
-      .stat-chip { padding: 6px 10px; min-width: 58px; }
-    }
-
     /* ---- MODE TOGGLE ---- */
     .mode-toggle {
       display: flex;
@@ -599,7 +593,7 @@
     .yt-active .game-wrap { max-width: 100%; padding: 0; }
     .yt-active .cards-row { border-radius: 0; }
     .yt-active .progress-strip { max-width: 100%; padding: 10px 24px 4px; }
-    .yt-active .card { min-height: 75vh; padding: 40px 28px 32px; }
+    .yt-active .card { min-height: max(300px, min(75vh, calc(100vh - 240px))); padding: 40px 28px 32px; }
     .yt-active .song-title { font-size: 2.8rem; }
 
     /* ---- YOUTUBE IFRAME BACKGROUND ---- */
@@ -639,24 +633,76 @@
     .yt-active .card.reveal-correct .yt-overlay { background: linear-gradient(to bottom, rgba(0,40,10,0.6) 0%, rgba(0,25,8,0.4) 100%); }
     .yt-active .card.reveal-wrong   .yt-overlay { background: linear-gradient(to bottom, rgba(40,0,10,0.6) 0%, rgba(25,0,8,0.4) 100%); }
 
-    /* ---- PHONE LAYOUT ---- (last, so it also overrides the YouTube mode rules) */
-    @media (max-width: 600px) {
-      header { flex-direction: column; gap: 10px; padding: 12px 16px; }
-      .header-left { align-items: center; }
-      header h1 { font-size: 1.4rem; letter-spacing: 2px; white-space: nowrap; }
+    /* ---- RESPONSIVE LAYOUTS ---- (last, so they also override the YouTube mode rules) */
+    header h1 { white-space: nowrap; }
+    .song-title { overflow-wrap: anywhere; text-wrap: balance; }
+
+    /* Small tablets: keep the header on one row */
+    @media (min-width: 701px) and (max-width: 900px) {
+      header { padding: 12px 16px; }
+      header h1 { font-size: 1.3rem; letter-spacing: 1.5px; }
+      .header-right { gap: 8px; }
+      .stat-chip { min-width: 62px; padding: 8px 10px; }
+    }
+
+    /* Shared by portrait and landscape phones */
+    @media (max-width: 700px), (max-height: 500px) {
+      .header-sub { display: none; }              /* the cards already name the metric */
       .mode-toggle { margin-left: 0; }
-      .mode-btn { padding: 6px 10px; }
-      /* Stack the cards in equal rows so the VS badge sits on the divider */
+      .mode-btn { min-height: 38px; padding: 0 10px; letter-spacing: 0; }
+      .stat-chip { min-width: 0; padding: 4px 10px; }
+      .stat-chip .stat-val { font-size: 1.25rem; }
+      .stat-chip .stat-lbl { font-size: 0.56rem; letter-spacing: 1px; }
+      .progress-strip, .yt-active .progress-strip { padding: 6px 16px 0; }
+      .game-wrap { padding: 8px 12px 0; }
+      .song-title, .yt-active .song-title { font-size: 1.6rem; letter-spacing: 1px; margin-bottom: 8px; }
+      .album-pill { letter-spacing: 1px; margin-bottom: 8px; padding: 3px 10px; }
+      .streams-display { font-size: 1.7rem; }
+      .question-mark { font-size: 2.75rem; }      /* same height as the revealed number, so nothing jumps */
+      .btn { padding: 0 16px; min-height: 48px; font-size: 0.8rem; }
+      /* Keep the guess buttons reachable when long titles make the cards tall */
+      .buttons-row { position: sticky; bottom: 0; z-index: 20; margin-top: 4px; padding: 8px 0; background: var(--bg); }
+      .yt-active .buttons-row { padding: 8px 12px; }
+      /* The result sits over the (disabled) buttons instead of covering the revealed number */
+      .result-toast { bottom: 6px; width: calc(100% - 24px); max-width: 420px; min-width: 0; padding: 8px 14px; }
+      .result-toast .toast-icon { display: none; }
+      .result-toast h3 { font-size: 1.2rem; letter-spacing: 2px; line-height: 1.1; }
+      .result-toast .toast-desc { font-size: 0.72rem; margin-top: 2px; }
+      .game-over-overlay { padding: 12px; }
+      .game-over-card { padding: 28px 24px; }
+      .go-score { font-size: 5rem; }
+    }
+
+    /* Portrait phones: stack the cards in equal rows so the VS badge sits on the divider */
+    @media (max-width: 700px) and (min-height: 501px), (max-width: 499px) {
+      header { flex-direction: column; gap: 6px; padding: 10px 12px 8px; }
+      header h1 { font-size: 1.4rem; letter-spacing: 2px; }
+      .header-right { width: 100%; justify-content: center; gap: 6px; }
       .cards-row { display: grid; grid-auto-rows: 1fr; }
-      .card, .yt-active .card { min-height: 190px; padding: 36px 18px; }
-      .game-wrap { padding-top: 10px; }
-      .question-mark { font-size: 3.5rem; }
+      .card, .yt-active .card { min-height: clamp(170px, calc(50vh - 105px), 280px); padding: 30px 16px; }
       .card.left { border-right: none; }
       .card.right { border-left: none; border-top: 1px solid #1a1a1e; }
-      .song-title, .yt-active .song-title { font-size: 1.8rem; margin-bottom: 12px; }
-      /* Keep the guess buttons reachable when long titles make the cards tall */
-      .buttons-row { position: sticky; bottom: 0; z-index: 20; margin-top: 8px; padding: 10px 0; background: var(--bg); }
-      .yt-active .buttons-row { padding: 10px 16px; }
+      .vs-badge { width: 44px; height: 44px; font-size: 1rem; box-shadow: 0 0 0 4px var(--bg); }
+    }
+
+    /* Landscape phones: keep the cards side by side and fit everything in one short screen */
+    @media (min-width: 500px) and (max-height: 500px) {
+      header { padding: 6px 16px; }
+      header h1 { font-size: 1.2rem; letter-spacing: 1px; }
+      .header-right { gap: 6px; }
+      .card, .yt-active .card { min-height: max(150px, calc(100vh - 160px)); padding: 12px 40px; }
+      .song-title, .yt-active .song-title { font-size: 1.5rem; }
+      .game-over-card { max-width: 480px; padding: 14px 24px; }
+      .go-header { font-size: 1.9rem; margin: 0; }
+      .go-score-wrap { margin: 4px 0 0; }
+      .go-score { font-size: 3.2rem; margin: 0; }
+      .go-new-best { margin-bottom: 0; }
+      .go-new-best:not(.show) { display: none; }
+      .go-stats { margin: 8px 0; }
+      .go-stat { padding: 4px 8px; }
+      .go-stat-val { font-size: 1.3rem; }
+      .go-rank { margin-bottom: 10px; }
+      .btn-restart { padding: 14px; }
     }
   </style>
 </head>
